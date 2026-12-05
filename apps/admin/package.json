@@ -1,0 +1,53 @@
+{
+  "name": "@buildx/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3002",
+    "build": "next build",
+    "start": "next start --port 3002",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@buildx/analytics": "workspace:*",
+    "@buildx/auth": "workspace:*",
+    "@buildx/certificates": "workspace:*",
+    "@buildx/db": "workspace:*",
+    "@buildx/email": "workspace:*",
+    "@buildx/jobs": "workspace:*",
+    "@buildx/notifications": "workspace:*",
+    "@buildx/storage": "workspace:*",
+    "@buildx/ui": "workspace:*",
+    "@buildx/utils": "workspace:*",
+    "@buildx/validators": "workspace:*",
+    "@next/env": "16.5.0",
+    "@supabase/supabase-js": "2.120.0",
+    "@t3-oss/env-nextjs": "0.13.11",
+    "@tanstack/react-table": "8.21.3",
+    "lucide-react": "1.87.0",
+    "next": "16.5.0",
+    "next-safe-action": "8.7.4",
+    "nuqs": "2.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "3.11.3",
+    "sanitize-html": "2.18.2",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@buildx/config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "@types/sanitize-html": "2.16.2",
+    "eslint": "9.39.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
