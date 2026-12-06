@@ -63,6 +63,16 @@ async function Maker({ params }: { params: Params }) {
                 LinkedIn
               </a>
             ) : null}
+            {profile.portfolio_url ? (
+              <a
+                href={profile.portfolio_url}
+                rel="me noopener noreferrer"
+                target="_blank"
+                className="underline"
+              >
+                Portfolio
+              </a>
+            ) : null}
           </div>
         </div>
       </header>

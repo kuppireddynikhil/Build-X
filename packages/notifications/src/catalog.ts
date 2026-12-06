@@ -100,6 +100,21 @@ export const NOTIFICATION_EVENTS = {
     priority: "high",
     defaults: { inApp: true, email: true, digest: false },
   },
+  "support.ticket_created": {
+    label: "Guidance & support requests",
+    description: "A student opened a new guidance or support request",
+    audience: "staff",
+    priority: "normal",
+    defaults: { inApp: true, email: false, digest: false },
+  },
+  "support.ticket_replied": {
+    label: "Guidance & support replies",
+    description: "The BuildX support team replied to your request",
+    audience: "student",
+    priority: "high",
+    defaults: { inApp: true, email: true, digest: false },
+    emailTemplate: "support-ticket-reply",
+  },
 } as const satisfies Record<string, EventDef>;
 
 export type NotificationEvent = keyof typeof NOTIFICATION_EVENTS;
@@ -117,6 +132,8 @@ export type NotificationPayloads = {
   "admin.sla_breach": { projectId: string };
   "admin.inbound_email": { threadId: string };
   "admin.job_failed": { job: string; error: string };
+  "support.ticket_created": { ticketId: string; number: number; kind: string };
+  "support.ticket_replied": { ticketId: string; number: number };
 };
 
 export function eventsFor(audience: "student" | "staff") {

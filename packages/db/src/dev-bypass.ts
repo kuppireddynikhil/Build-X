@@ -31,6 +31,7 @@ export const DEV_PROFILE = {
   roll_number: null,
   github_url: null,
   linkedin_url: null,
+  portfolio_url: null,
   visibility: "campus",
   open_to_collab: true,
   status: "active",

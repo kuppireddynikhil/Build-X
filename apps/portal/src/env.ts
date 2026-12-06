@@ -11,6 +11,7 @@ export const env = createEnv({
     R2_PRIVATE_BUCKET: z.string().min(1),
     /** Local-only escape hatch so seeded users can sign in without email. Never set in production. */
     ALLOW_DEV_PASSWORD_LOGIN: z.enum(["true", "false"]).default("false"),
+    REVALIDATE_SECRET: z.string().min(16).optional(),
   },
   client: {
     NEXT_PUBLIC_SUPABASE_URL: z.url(),

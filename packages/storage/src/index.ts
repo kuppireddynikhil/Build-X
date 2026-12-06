@@ -103,6 +103,23 @@ export async function createSignedDownloadUrl(
   );
 }
 
+/** Server-side private object fetch (streams certificate assets without exposing R2 signed URLs). */
+export async function getPrivateObject(key: string) {
+  const res = await r2().send(
+    new GetObjectCommand({
+      Bucket: bucketName("private"),
+      Key: key,
+    }),
+  );
+  if (!res.Body) return null;
+  const bytes = await res.Body.transformToByteArray();
+  return {
+    bytes,
+    contentType: res.ContentType ?? "application/octet-stream",
+    contentLength: res.ContentLength ?? bytes.byteLength,
+  };
+}
+
 /** Server-side upload (generated PDFs, inbound attachments). */
 export async function putObject(
   bucket: Bucket,

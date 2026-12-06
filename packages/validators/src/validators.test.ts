@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { collegeEmail } from "./common";
 import { PROJECT_TRANSITIONS } from "./enums";
+import { createGuidanceRequestSchema, replyGuidanceRequestSchema } from "./guidance";
 import { DEFAULT_ROLE_PERMISSIONS } from "./permissions";
+import { changePasswordSchema, updateProfileSchema } from "./profile";
 import { createProjectSchema, reviewProjectSchema } from "./project";
 
 const id = "00000000-0000-4000-8000-000000000001";
@@ -61,5 +63,81 @@ describe("project schemas", () => {
     expect(reviewProjectSchema.safeParse({ ...review, feedback: "Add a demo video" }).success).toBe(
       true,
     );
+  });
+});
+
+describe("profile and guidance schemas", () => {
+  it("validates profile fields, URL domains, and deduplicates skills", () => {
+    const valid = updateProfileSchema.parse({
+      fullName: "  Kavya Ramesh  ",
+      rollNumber: " 2023CSE002 ",
+      handle: " Kavya-02 ",
+      bio: "  Builder at SVCE  ",
+      skillIds: [id, id],
+      githubUrl: "https://github.com/kavya02",
+      linkedinUrl: "https://www.linkedin.com/in/kavya02",
+      portfolioUrl: "https://kavya.dev",
+    });
+    expect(valid.fullName).toBe("Kavya Ramesh");
+    expect(valid.handle).toBe("kavya-02");
+    expect(valid.skillIds).toEqual([id]);
+
+    expect(
+      updateProfileSchema.safeParse({
+        fullName: "Kavya",
+        rollNumber: "2023CSE002",
+        handle: "kavya-02",
+        githubUrl: "https://gitlab.com/kavya02",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      updateProfileSchema.safeParse({
+        fullName: "Kavya",
+        rollNumber: "2023CSE002",
+        handle: "kavya-02",
+        portfolioUrl: "javascript:alert(1)",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("enforces password length and confirmation match", () => {
+    expect(
+      changePasswordSchema.safeParse({
+        newPassword: "short",
+        confirmPassword: "short",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      changePasswordSchema.safeParse({
+        newPassword: "BuildX@StrongPass2026",
+        confirmPassword: "MismatchPassword2026",
+      }).success,
+    ).toBe(false);
+
+    expect(
+      changePasswordSchema.safeParse({
+        newPassword: "BuildX@StrongPass2026",
+        confirmPassword: "BuildX@StrongPass2026",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("validates guidance request creation and replies", () => {
+    expect(
+      createGuidanceRequestSchema.safeParse({
+        subject: "Need architecture review",
+        category: "Project Guidance",
+        description: "Looking for feedback on our Supabase RLS design.",
+      }).success,
+    ).toBe(true);
+
+    expect(
+      replyGuidanceRequestSchema.safeParse({
+        ticketId: id,
+        body: "   ",
+      }).success,
+    ).toBe(false);
   });
 });

@@ -62,6 +62,11 @@ export function linkedInAddToProfileUrl(input: {
   return `https://www.linkedin.com/profile/add?${params.toString()}`;
 }
 
+/** LinkedIn offsite post share URL for a public certificate verification link. */
+export function linkedInShareUrl(publicVerificationUrl: string) {
+  return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(publicVerificationUrl)}`;
+}
+
 export type CertificateField = {
   key: string;
   x: number;

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { certificateHash, generateCertificateCode, linkedInAddToProfileUrl } from "./index";
+import {
+  certificateHash,
+  generateCertificateCode,
+  linkedInAddToProfileUrl,
+  linkedInShareUrl,
+} from "./index";
 
 describe("certificates", () => {
   it("generates readable unique codes", () => {
@@ -27,5 +32,10 @@ describe("certificates", () => {
         url: "https://buildxsvce.me/verify/BX-1",
       }),
     ).toContain("certId=BX-1");
+  });
+  it("builds a LinkedIn offsite share link", () => {
+    expect(linkedInShareUrl("https://buildxsvce.me/verify/BX-1")).toBe(
+      "https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fbuildxsvce.me%2Fverify%2FBX-1",
+    );
   });
 });

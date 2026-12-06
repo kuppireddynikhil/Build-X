@@ -44,7 +44,7 @@ export type DealStatus = "open" | "won" | "lost";
 type ProfileRow = {
   id: Uuid; email: string; full_name: string | null; handle: string | null; avatar_url: string | null; bio: string | null;
   institution_id: Uuid | null; department_id: Uuid | null; graduation_year: number | null; roll_number: string | null;
-  github_url: string | null; linkedin_url: string | null; visibility: ProfileVisibility; open_to_collab: boolean;
+  github_url: string | null; linkedin_url: string | null; portfolio_url: string | null; visibility: ProfileVisibility; open_to_collab: boolean;
   status: AccountStatus; is_external: boolean; consent_at: Ts | null; onboarded_at: Ts | null;
   deletion_requested_at: Ts | null; created_at: Ts; updated_at: Ts; deleted_at: Ts | null;
 };
@@ -96,7 +96,7 @@ export type Database = {
       project_reviews: Table<{ id: Uuid; project_id: Uuid; reviewer_id: Uuid; rubric_id: Uuid; decision: "approve" | "request_revision" | "reject"; feedback: string | null; required_changes: Json; total_score: number | null; created_at: Ts; updated_at: Ts }, "project_id" | "reviewer_id" | "rubric_id" | "decision">;
       review_scores: Table<{ id: Uuid; review_id: Uuid; criterion_key: string; score: number; created_at: Ts }, "review_id" | "criterion_key" | "score">;
       project_upvotes: Table<{ id: Uuid; project_id: Uuid; profile_id: Uuid; created_at: Ts }, "project_id" | "profile_id">;
-      events: Table<{ id: Uuid; slug: string; title: string; type: EventType; summary: string | null; description_html: string | null; starts_at: Ts; ends_at: Ts; venue: string | null; is_online: boolean; capacity: number | null; registration_opens_at: Ts | null; registration_closes_at: Ts | null; cover_url: string | null; status: ContentStatus; created_by: Uuid | null; created_at: Ts; updated_at: Ts; deleted_at: Ts | null }, "slug" | "title" | "starts_at" | "ends_at">;
+      events: Table<{ id: Uuid; slug: string; title: string; type: EventType; summary: string | null; description_html: string | null; starts_at: Ts; ends_at: Ts; venue: string | null; is_online: boolean; capacity: number | null; registration_opens_at: Ts | null; registration_closes_at: Ts | null; registration_url: string | null; cover_url: string | null; status: ContentStatus; created_by: Uuid | null; created_at: Ts; updated_at: Ts; deleted_at: Ts | null }, "slug" | "title" | "starts_at" | "ends_at">;
       event_registrations: Table<{ id: Uuid; event_id: Uuid; profile_id: Uuid; status: RegistrationStatus; ticket_code: string; created_at: Ts; updated_at: Ts }, "event_id" | "profile_id">;
       announcements: Table<{ id: Uuid; title: string; body_html: string; audience: Json; status: ContentStatus; publish_at: Ts | null; created_by: Uuid | null; created_at: Ts; updated_at: Ts }, "title" | "body_html">;
       posts: Table<{ id: Uuid; slug: string; title: string; excerpt: string | null; body_html: string; cover_url: string | null; author_id: Uuid | null; status: ContentStatus; published_at: Ts | null; created_at: Ts; updated_at: Ts }, "slug" | "title">;
@@ -117,7 +117,7 @@ export type Database = {
       notifications: Table<{ id: Uuid; user_id: Uuid; type: string; title: string; body: string | null; href: string | null; data: Json; read_at: Ts | null; created_at: Ts }, "user_id" | "type" | "title">;
       notification_preferences: Table<{ id: Uuid; user_id: Uuid; event_type: string; in_app: boolean; email: boolean; digest: boolean; created_at: Ts; updated_at: Ts }, "user_id" | "event_type">;
       outbox: Table<OutboxRow, "topic" | "payload" | "idempotency_key">;
-      support_tickets: Table<{ id: Uuid; number: number; subject: string; status: TicketStatus; priority: TicketPriority; source: "portal" | "email" | "web"; requester_id: Uuid | null; requester_email: string; assignee_id: Uuid | null; thread_id: Uuid | null; sla_due_at: Ts; resolved_at: Ts | null; created_at: Ts; updated_at: Ts }, "subject" | "requester_email">;
+      support_tickets: Table<{ id: Uuid; number: number; subject: string; kind: "support" | "guidance"; category: string | null; status: TicketStatus; priority: TicketPriority; source: "portal" | "email" | "web"; requester_id: Uuid | null; requester_email: string; assignee_id: Uuid | null; thread_id: Uuid | null; sla_due_at: Ts; last_message_at: Ts; requester_last_read_at: Ts; resolved_at: Ts | null; created_at: Ts; updated_at: Ts }, "subject" | "requester_email">;
       ticket_messages: Table<{ id: Uuid; ticket_id: Uuid; author_id: Uuid | null; body: string; is_internal: boolean; created_at: Ts }, "ticket_id" | "body">;
       media_assets: Table<{ id: Uuid; bucket: "public" | "private"; key: string; content_type: string; size: number; width: number | null; height: number | null; uploaded_by: Uuid | null; ref_table: string | null; ref_id: Uuid | null; created_at: Ts; updated_at: Ts; deleted_at: Ts | null }, "bucket" | "key" | "content_type" | "size">;
       audit_logs: Table<{ id: Uuid; actor_id: Uuid | null; actor_email: string | null; impersonator_id: Uuid | null; action: string; entity_type: string; entity_id: string | null; before: Json | null; after: Json | null; ip: string | null; user_agent: string | null; created_at: Ts }, "action" | "entity_type">;
@@ -127,11 +127,13 @@ export type Database = {
     };
     Views: {
       public_profiles: {
-        Row: Pick<ProfileRow, "id" | "handle" | "full_name" | "avatar_url" | "bio" | "department_id" | "graduation_year" | "github_url" | "linkedin_url" | "open_to_collab">;
+        Row: Pick<ProfileRow, "id" | "handle" | "full_name" | "avatar_url" | "bio" | "department_id" | "graduation_year" | "github_url" | "linkedin_url" | "portfolio_url" | "open_to_collab">;
         Relationships: [];
       };
     };
     Functions: {
+      set_my_profile_skills: { Args: { p_skill_ids: Uuid[] }; Returns: undefined };
+      mark_ticket_read: { Args: { p_ticket_id: Uuid }; Returns: undefined };
       transition_project_status: { Args: { p_project_id: Uuid; p_to: ProjectStatus; p_note?: string | null }; Returns: ProjectRow };
       respond_team_invite: { Args: { p_token: string; p_accept: boolean }; Returns: Database["public"]["Tables"]["team_invites"]["Row"] };
       get_my_access: { Args: Record<PropertyKey, never>; Returns: Json };
