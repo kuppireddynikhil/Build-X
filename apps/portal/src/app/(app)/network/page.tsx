@@ -1,20 +1,14 @@
-import { PlaceholderPage } from "@buildx/ui/blocks/placeholder-page";
+import { PageHeader } from "@buildx/ui/blocks/page-header";
 import type { Metadata } from "next";
+import { NetworkClient } from "./network-client";
 
 export const metadata: Metadata = { title: "Network" };
 
-export default function Page() {
+export default function NetworkPage() {
   return (
-    <PlaceholderPage
-      title="Network"
-      description="Connect with makers across departments."
-      team="portal"
-      issue="PORTAL-23"
-      capabilities={[
-        "Search public_profiles by skill / department",
-        "Connection requests (connections table)",
-        "Endorse skills (endorsements)",
-      ]}
-    />
+    <div className="max-w-6xl">
+      <PageHeader title="Network" description="Connect with makers across departments." />
+      <NetworkClient />
+    </div>
   );
 }

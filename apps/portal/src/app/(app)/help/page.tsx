@@ -1,20 +1,17 @@
-import { PlaceholderPage } from "@buildx/ui/blocks/placeholder-page";
+import { PageHeader } from "@buildx/ui/blocks/page-header";
 import type { Metadata } from "next";
+import { HelpSupportClient } from "./help-support-client";
 
-export const metadata: Metadata = { title: "Help" };
+export const metadata: Metadata = { title: "Help & Support" };
 
-export default function Page() {
+export default function HelpPage() {
   return (
-    <PlaceholderPage
-      title="Help"
-      description="FAQs and support tickets."
-      team="portal"
-      issue="PORTAL-28"
-      capabilities={[
-        "FAQs from faqs table",
-        "Open a support ticket (support_tickets source portal)",
-        "Ticket thread with staff replies",
-      ]}
-    />
+    <div className="max-w-6xl">
+      <PageHeader
+        title="Help & Support"
+        description="Need help? Report an issue and track your support requests."
+      />
+      <HelpSupportClient />
+    </div>
   );
 }
